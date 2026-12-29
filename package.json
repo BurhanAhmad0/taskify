@@ -1,0 +1,35 @@
+{
+  "name": "task-manager",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Task manager monorepo",
+  "scripts": {
+    "dev:web": "npm run dev --workspace=@proj/web",
+    "dev:api": "npm run dev --workspace=@proj/api",
+    "build": "npm run build --workspace=@proj/web",
+    "build:web": "npm run build --workspace=@proj/web",
+    "test:web": "npm run test --workspace=@proj/web",
+    "test:api": "npm run test --workspace=@proj/api",
+    "test:integration:api": "npm run test:integration --workspace=@proj/api",
+    "test:integration:web": "npm run test:integration --workspace=@proj/web",
+    "test:integration": "npm run test:integration:api && npm run test:integration:web",
+    "test:e2e": "npm run test:e2e --workspace=@proj/web",
+    "start:api": "npm run start --workspace=@proj/api",
+    "start:web": "npm start --workspace=@proj/web",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier . --write",
+    "format:check": "prettier . --check"
+  },
+  "workspaces": [
+    "apps/*"
+  ],
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "17.15.0",
+    "prettier": "3.10.3"
+  }
+}
