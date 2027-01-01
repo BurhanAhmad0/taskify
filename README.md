@@ -97,8 +97,9 @@ may have a cold start.
   generates separate JWT secrets, asks you to provide `MONGODB_URI` and
   `CORS_ORIGIN`, and checks `/health` after deploy. Render supplies `PORT`.
 - **Vercel** builds and serves the React app from the repository root. Set
-  `VITE_BASE_URI` to the Render API URL ending in `/api/v1`. Vite embeds this
-  value at build time, so changing it requires a new Vercel build.
+  `VITE_BASE_URI` to `/api/v1`; the Vercel rewrite proxies API requests to
+  Render on the same origin. Vite embeds this value at build time, so changing
+  it requires a new Vercel build.
 - **GitHub Actions** runs lint, API tests, frontend tests, and the production
   web build. It validates changes; Render/Vercel perform the deployments.
 
@@ -112,7 +113,8 @@ may have a cold start.
 3. Create/import the frontend project in Vercel using the same repository and
    repository root (`.`). `vercel.json` supplies the install, build, output,
    and client-side route fallback settings. Note the Vercel production URL.
-   The site will not work fully until the API URL is configured in step 6.
+   The site will not work fully until the API and frontend environment are
+   configured in later steps.
 4. In Render, choose **New → Blueprint**, connect this GitHub repository, and
    review `render.yaml`. Add the Atlas connection string when Render prompts
    for `MONGODB_URI`, and the exact Vercel URL for `CORS_ORIGIN`. Render
@@ -121,8 +123,8 @@ may have a cold start.
    Render service in Render's **Connect → Outbound** panel. Avoid allowing
    `0.0.0.0/0` for a production database.
 6. In Vercel's **Production** environment variables, set `VITE_BASE_URI` to
-   `https://<render-service>.onrender.com/api/v1` (replace the hostname with
-   the actual Render service URL), then redeploy Vercel.
+   `/api/v1`, then redeploy Vercel. The Vercel rewrite proxies these requests
+   to `https://task-manager-api-macm.onrender.com`.
 7. Check `https://<render-service>.onrender.com/health`. A healthy response
    must report the database as `Ok`; then open the Vercel URL and test signup,
    login, and API-backed pages.
@@ -131,15 +133,14 @@ Both platforms provide HTTPS for their generated domains. When a Vercel or
 Render hostname changes, update `CORS_ORIGIN` or `VITE_BASE_URI` as applicable
 and redeploy.
 
-### Important temporary limitation: login refresh
+### Authentication cookies through the API proxy
 
-The app's refresh cookie uses `SameSite=Strict`. The generated Vercel and Render
-hostnames are different sites, so browsers may block that cookie on API calls.
-Login may initially work, but refresh after the access token expires or a page
-reload may sign the user out. These default domains are suitable for learning,
-not stable use by real users. Before production, use a custom domain with
-frontend and API subdomains under the same registered domain, or configure a
-same-origin API proxy.
+The Vercel rewrite sends `/api/v1/*` requests to Render while keeping the
+browser-facing URL on the Vercel origin. This allows the app's `SameSite=Strict`
+refresh cookie to work across page reloads without relying on third-party
+cookies. Keep `VITE_BASE_URI` set to `/api/v1` and set Render's `CORS_ORIGIN`
+to the exact Vercel site origin. If the Render service URL changes, update the
+rewrite destination and redeploy Vercel.
 
 ### Migrations and rollback
 
