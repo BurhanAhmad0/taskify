@@ -48,7 +48,8 @@ export const register = async (req, res) => {
       .cookie("token", refreshToken, {
         httpOnly: true,
         secure: env.NODE_ENV === "production",
-        sameSite: "strict",
+        secure: true,
+        sameSite: "none",
         path: "/api/v1/auth",
       })
       .json(
@@ -90,7 +91,8 @@ export const login = async (req, res) => {
       .cookie("token", refreshToken, {
         httpOnly: true,
         secure: env.NODE_ENV === "production",
-        sameSite: "strict",
+        secure: true,
+        sameSite: "none",
         path: "/api/v1/auth",
       })
       .json(
@@ -150,7 +152,8 @@ export const refreshToken = async (req, res) => {
           .cookie("token", newRefreshToken, {
             httpOnly: true,
             secure: env.NODE_ENV === "production",
-            sameSite: "strict",
+            secure: true,
+            sameSite: "none",
             path: "/api/v1/auth",
           })
           .json(
@@ -173,7 +176,8 @@ export const logout = async (req, res) => {
       .clearCookie("token", {
         httpOnly: true,
         secure: env.NODE_ENV === "production",
-        sameSite: "strict",
+        secure: true,
+        sameSite: "none",
         path: "/api/v1/auth",
       })
       .json(new Response(200, "User successfully logged out!"));
