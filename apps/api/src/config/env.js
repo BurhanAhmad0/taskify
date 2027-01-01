@@ -19,7 +19,7 @@ const parsePort = (value) => {
 // Parses and validates the configured CORS origin.
 const parseOrigin = (value) => {
   const origin =
-    value ?? (nodeEnv === "production" ? undefined : "http://localhost:5173");
+    value ?? (nodeEnv === "production" ? undefined : "http://localhost:4173");
   if (!origin) {
     throw new Error("CORS_ORIGIN must be set in production.");
   }
